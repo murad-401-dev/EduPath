@@ -480,3 +480,93 @@ textarea {
 .eligibility-card {
   max-width: 700px;
 }
+
+.badge-none {
+  background-color: #e5e7eb;
+  color: #374151;
+}
+
+.badge-type {
+  background-color: #dbeafe;
+  color: #1e3a8a;
+}
+
+.done-text {
+  color: #6b7280;
+  text-decoration: line-through;
+}
+
+.add-row {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin-top: 14px;
+}
+
+.add-row .btn-small {
+  margin-top: 0;
+  white-space: nowrap;
+}
+
+.row-actions,
+.doc-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.row-actions .btn-small {
+  margin-top: 0;
+}
+
+.doc-actions select {
+  width: auto;
+  padding: 5px;
+  font-size: 14px;
+}
+
+.shortlist-row {
+  flex-wrap: wrap;
+}
+
+.guide-steps {
+  padding-left: 22px;
+  line-height: 1.7;
+}
+
+.deadline-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 0;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.deadline-date {
+  min-width: 110px;
+  font-weight: bold;
+  color: #1e3a8a;
+}
+
+.deadline-info {
+  flex: 1;
+}
+
+.next-deadline {
+  padding: 10px 12px;
+  border-left: 4px solid #1e3a8a;
+  background-color: #eff6ff;
+  border-radius: 4px;
+}
+
+@media (max-width: 600px) {
+  .deadline-row {
+    flex-wrap: wrap;
+  }
+
+  .add-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}

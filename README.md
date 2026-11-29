@@ -50,6 +50,23 @@ Module 2 is complete and merged into `main` (14 November 2026).
 | Md. Alimun Kabir (Member 2) | FR-05 AI-Based Program Eligibility Checking, FR-08 Comparison & Shortlisting |
 | Md. Murad Hasan Mim (Member 3) | FR-06 Personalized Program Matching, Module 2 Setup |
 
+## Module 3 Progress
+
+| Feature | Status |
+|---|---|
+| FR-09 Application Requirements Tracker | Done |
+| FR-10 Document Checklist & Management | Done |
+| FR-11 Application Deadline Planner | Done |
+| FR-12 Official Application Link & Guidance | Done |
+
+## Module 3 Work Distribution
+
+| Member | Feature |
+|---|---|
+| Farhan Jaman Ayon (Member 1) | FR-09 Application Requirements Tracker |
+| Md. Alimun Kabir (Member 2) | FR-10 Document Checklist & Management |
+| Md. Murad Hasan Mim (Member 3) | FR-11 Application Deadline Planner, FR-12 Official Application Link & Guidance, Module 3 Setup |
+
 ## How to Run
 
 You need **Node.js** and **MongoDB** (local install or an Atlas connection string).
@@ -101,12 +118,25 @@ Open http://localhost:5173 in your browser.
 | GET | /api/programs | Search programs. Optional query: `country`, `degree`, `subject`, `maxTuition` | No |
 | GET | /api/programs/subjects | Subject suggestions with short names (CS, SWE, AI, IT) and program counts | No |
 | POST | /api/eligibility/:programId | AI eligibility check with Gemini (FR-05) | Yes |
-| GET | /api/matches | Programs in the preferred subject with matching score, highest first (FR-06) | Yes |
+| GET | /api/matches | Recommended programs in the preferred subject with a fit score, highest first (FR-06) | Yes |
 | GET | /api/scholarships | Scholarships with eligibility. Optional query: `country`, `degree` (FR-07) | Yes |
 | POST | /api/scholarships/:id/ai-check | AI (Gemini) eligibility check for one scholarship: matched, missing, to verify, summary (FR-07) | Yes |
 | GET | /api/shortlist | Shortlisted programs and scholarships (FR-08) | Yes |
 | POST | /api/shortlist | Add `{ itemType: "program" or "scholarship", itemId }` (FR-08) | Yes |
 | DELETE | /api/shortlist/:itemType/:itemId | Remove from shortlist (FR-08) | Yes |
+| POST | /api/applications | Start an application plan `{ itemType, itemId }` from the shortlist | Yes |
+| GET | /api/applications | All application plans with progress and days left | Yes |
+| GET | /api/applications/:id | One application plan | Yes |
+| DELETE | /api/applications/:id | Delete an application plan | Yes |
+| POST | /api/applications/:id/requirements | Add a requirement `{ text }` (FR-09) | Yes |
+| PUT | /api/applications/:id/requirements/:requirementId | Mark completed or pending `{ done }` (FR-09) | Yes |
+| DELETE | /api/applications/:id/requirements/:requirementId | Remove a requirement (FR-09) | Yes |
+| POST | /api/applications/:id/documents | Add a document `{ name }` (FR-10) | Yes |
+| PUT | /api/applications/:id/documents/:documentId | Change status `{ status }`: Not started, In progress or Ready (FR-10) | Yes |
+| DELETE | /api/applications/:id/documents/:documentId | Remove a document (FR-10) | Yes |
+| PUT | /api/applications/:id/deadline | Save or remove the deadline `{ deadline, deadlineNote }` (FR-11) | Yes |
+| GET | /api/applications/deadlines | Upcoming, passed and missing deadlines, nearest first (FR-11) | Yes |
+| GET | /api/applications/:id/guidance | Official link and how-to-apply steps (FR-12) | Yes |
 
 Protected routes need the header `Authorization: Bearer <token>`.
 
@@ -118,17 +148,18 @@ The Subject box on Program Search shows suggestions while you type, with the num
 each subject. You can use the mouse or the arrow keys and Enter. Short names also work: `CS` or `CSE`
 finds all Computer Science programs, `SWE` or `SE` finds Software Engineering, `AI`, `IT` and
 `Web` work the same way. The short names are kept in one place, `backend/utils/subjects.js`, and
-Program Matching (FR-06) uses the same list, so a preference of "CS" matches Computer Science programs.
-Matches only shows programs in the preferred subject: AI shows AI programs, SWE shows Software
+Program Matching (FR-06) uses the same list, so a preference of "CS" finds Computer Science programs.
+The Recommended page only shows programs in the preferred subject: AI shows AI programs, SWE shows Software
 Engineering programs, and CS shows Computer Science programs (including AI and Web Engineering, which
-are Computer Science subjects). Each program is then scored out of 100: degree 30, subject 30,
-country 20, budget 10 and CGPA 10.
+are Computer Science subjects). Each program then gets a fit score out of 100: degree 30, subject 30,
+country 20, budget 10 and CGPA 10. In the app this page is called **Recommended** (`/recommended`), so
+it is not confused with the Eligibility check.
 
 ## Choosing a Program for AI Eligibility
 
 The Eligibility page has Country, Degree and Subject filters (the CS / SWE short names work here
 too). The Degree filter starts from the student's preferred degree, and the program list is grouped by
-country. Every program card on Matches also has a **Check Eligibility** button that
+country. Every program card on Recommended also has a **Check Eligibility** button that
 opens `/eligibility?program=<id>` with that program already selected.
 
 ## AI Scholarship Check
@@ -172,6 +203,24 @@ what does not match the profile (degree level, CGPA) and the requirements to con
 website. For a full eligibility result, the student clicks Check with AI. Deadlines and amounts change every year, so always check the
 official website before applying.
 
+## Application Planning (Module 3)
+
+On the Shortlist, every program and scholarship has a **Start Application** button. It creates one
+application plan per item (clicking it again opens the same plan). The plan page has four parts:
+
+- **Application Requirements (FR-09):** the official requirements, plus "Submit the application on the
+  official website", as a checklist split into Pending and Completed. Students can add their own items.
+- **Document Checklist (FR-10):** Passport, transcripts, degree certificate, English test report, CV,
+  Statement of Purpose and recommendation letters (plus a research proposal for PhD), each marked Not
+  started, In progress or Ready.
+- **Application Deadline (FR-11):** the student saves the date from the official website. The
+  Deadlines page lists all deadlines nearest first: red for 7 days or less, yellow for 30 days or less.
+- **How to Apply (FR-12):** step-by-step guidance and the official website button.
+
+The progress ("X% ready") counts completed requirements and documents marked Ready. EduPath does not
+connect to university systems and does not send applications: students always apply on the official
+website.
+
 ## Project Structure
 
 ```
@@ -195,6 +244,14 @@ backend/
   controllers/shortlistController.js   Add, view and remove shortlist items (FR-08)
   models/Scholarship.js           Scholarship schema
   routes/eligibilityRoutes.js, matchRoutes.js, scholarshipRoutes.js, shortlistRoutes.js
+  models/Application.js           Application plan schema: requirements, documents, deadline (Module 3)
+  utils/applicationUtils.js       Find the student's plan, progress and days left
+  controllers/applicationController.js Start, list, open and delete plans (Module 3 setup)
+  controllers/requirementController.js Requirements tracker (FR-09)
+  controllers/documentController.js    Document checklist (FR-10)
+  controllers/deadlineController.js    Deadline planner (FR-11)
+  controllers/guidanceController.js    Official link and guidance (FR-12)
+  routes/applicationRoutes.js     /api/applications URLs
   seedScholarships.js             Adds real scholarships (npm run seed-scholarships)
   middleware/authMiddleware.js    Checks the JWT token before protected routes
   .env                            Secret settings (not uploaded to GitHub)
@@ -214,9 +271,17 @@ frontend/
   src/pages/StudyPreferences.jsx  Study preferences form (setup step 2 or edit)
   src/pages/ProgramSearch.jsx     Program search filters and result cards
   src/pages/EligibilityCheck.jsx  AI eligibility check (FR-05)
-  src/pages/ProgramMatches.jsx    Matched programs with score (FR-06)
+  src/pages/ProgramMatches.jsx    Recommended programs with fit score (FR-06)
   src/pages/Scholarships.jsx      Scholarship search with eligibility (FR-07)
-  src/pages/Shortlist.jsx         Shortlist and side-by-side comparison (FR-08)
+  src/pages/Shortlist.jsx         Shortlist, comparison and Start Application (FR-08)
+  src/pages/Applications.jsx      My Applications list with progress (Module 3)
+  src/pages/ApplicationDetail.jsx Application plan page with the four parts below
+  src/components/RequirementTracker.jsx Requirements checklist (FR-09)
+  src/components/DocumentChecklist.jsx  Document checklist (FR-10)
+  src/components/DeadlineEditor.jsx     Save the deadline (FR-11)
+  src/pages/Deadlines.jsx         Deadline planner, nearest first (FR-11)
+  src/components/ApplicationGuidance.jsx How to apply and official link (FR-12)
+  src/utils/deadline.js           Date text and "days left" colours
 ```
 
 ## User Flow
@@ -224,7 +289,8 @@ frontend/
 ```
 Register -> Step 1: Academic Information -> Step 2: Study Preferences -> Dashboard ("Hi, <name>")
 Login    -> Dashboard
-Navbar (logged in): Home | Program Search | Eligibility | Matches | Scholarships | Shortlist | ⋮ menu (Profile Management, Logout)
+Navbar (logged in): Home | Program Search | Eligibility | Recommended | Scholarships | Shortlist | Applications | Deadlines | ⋮ menu (Profile Management, Logout)
+Shortlist -> Start Application -> Application plan (requirements, documents, deadline, how to apply)
 ```
 
 ## How a Request Flows
