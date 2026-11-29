@@ -12,6 +12,9 @@ import EligibilityCheck from "./pages/EligibilityCheck.jsx";
 import ProgramMatches from "./pages/ProgramMatches.jsx";
 import Scholarships from "./pages/Scholarships.jsx";
 import Shortlist from "./pages/Shortlist.jsx";
+import Applications from "./pages/Applications.jsx";
+import ApplicationDetail from "./pages/ApplicationDetail.jsx";
+import Deadlines from "./pages/Deadlines.jsx";
 
 function App() {
   const [token, setToken] = useState(localStorage.getItem("token"));
@@ -44,9 +47,11 @@ function App() {
             <Link to="/dashboard">Home</Link>
             <Link to="/programs">Program Search</Link>
             <Link to="/eligibility">Eligibility</Link>
-            <Link to="/matches">Matches</Link>
+            <Link to="/recommended">Recommended</Link>
             <Link to="/scholarships">Scholarships</Link>
             <Link to="/shortlist">Shortlist</Link>
+            <Link to="/applications">Applications</Link>
+            <Link to="/deadlines">Deadlines</Link>
 
             <div className="menu">
               <button className="menu-btn" onClick={() => setMenuOpen(!menuOpen)}>
@@ -79,9 +84,14 @@ function App() {
           <Route path="/programs" element={<ProgramSearch />} />
 
           <Route path="/eligibility" element={<EligibilityCheck />} />
-          <Route path="/matches" element={<ProgramMatches />} />
+          <Route path="/recommended" element={<ProgramMatches />} />
+          <Route path="/matches" element={<Navigate to="/recommended" />} />
           <Route path="/scholarships" element={<Scholarships />} />
           <Route path="/shortlist" element={<Shortlist />} />
+
+          <Route path="/applications" element={<Applications />} />
+          <Route path="/applications/:applicationId" element={<ApplicationDetail />} />
+          <Route path="/deadlines" element={<Deadlines />} />
         </Routes>
       </main>
     </div>

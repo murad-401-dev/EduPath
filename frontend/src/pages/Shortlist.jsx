@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
 function Shortlist() {
   const token = localStorage.getItem("token");
@@ -10,6 +10,31 @@ function Shortlist() {
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(true);
+  const navigate = useNavigate();
+
+  async function startApplication(itemType, itemId) {
+    setMessage("");
+    setError("");
+    try {
+      const response = await fetch("/api/applications", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: "Bearer " + token
+        },
+        body: JSON.stringify({ itemType, itemId })
+      });
+      const data = await response.json();
+
+      if (response.ok || data.applicationId) {
+        navigate("/applications/" + data.applicationId);
+      } else {
+        setError(data.message);
+      }
+    } catch (err) {
+      setError("Could not connect to the server. Is the backend running?");
+    }
+  }
 
   async function loadShortlist() {
     try {
@@ -100,7 +125,7 @@ function Shortlist() {
         <h3>Programs ({programs.length})</h3>
         {programs.length === 0 && (
           <p className="muted">
-            No programs yet. Add them from <Link to="/matches">Matched Programs</Link>.
+            No programs yet. Add them from <Link to="/recommended">Recommended Programs</Link>.
           </p>
         )}
         {programs.map((program) => (
@@ -113,9 +138,14 @@ function Shortlist() {
               />
               {program.name} - {program.university}
             </label>
-            <button className="btn-link" onClick={() => removeItem("program", program._id)}>
-              Remove
-            </button>
+            <span className="row-actions">
+              <button className="btn btn-small" onClick={() => startApplication("program", program._id)}>
+                Start Application
+              </button>
+              <button className="btn-link" onClick={() => removeItem("program", program._id)}>
+                Remove
+              </button>
+            </span>
           </div>
         ))}
       </div>
@@ -205,9 +235,14 @@ function Shortlist() {
               />
               {scholarship.name} - {scholarship.provider}
             </label>
-            <button className="btn-link" onClick={() => removeItem("scholarship", scholarship._id)}>
-              Remove
-            </button>
+            <span className="row-actions">
+              <button className="btn btn-small" onClick={() => startApplication("scholarship", scholarship._id)}>
+                Start Application
+              </button>
+              <button className="btn-link" onClick={() => removeItem("scholarship", scholarship._id)}>
+                Remove
+              </button>
+            </span>
           </div>
         ))}
       </div>
