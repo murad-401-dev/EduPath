@@ -55,7 +55,7 @@ function ProgramMatches() {
     return (
       <div className="card">
         <p>
-          Please <Link to="/login">log in</Link> to see your matched programs.
+          Please <Link to="/login">log in</Link> to see your recommended programs.
         </p>
       </div>
     );
@@ -64,15 +64,15 @@ function ProgramMatches() {
   return (
     <div>
       <div className="card">
-        <h2>Matched Programs</h2>
+        <h2>Recommended Programs</h2>
         <p className="muted">
-          Only programs in your preferred subject are shown, scored out of 100 using your academic
+          Programs in your preferred subject, ranked by a fit score out of 100 based on your academic
           information and study preferences.
         </p>
         {message && <p className="success">{message}</p>}
       </div>
 
-      {loading && <p>Loading matches...</p>}
+      {loading && <p>Loading recommendations...</p>}
 
       {error && (
         <div className="card">
@@ -85,7 +85,7 @@ function ProgramMatches() {
 
       {!loading && !error && matches.length === 0 && (
         <div className="card">
-          <p>No programs match your preferred subject yet.</p>
+          <p>No programs found for your preferred subject yet.</p>
           <p className="muted">
             Try a broader subject such as CS in <Link to="/profile">Profile Management</Link>.
           </p>
@@ -97,7 +97,7 @@ function ProgramMatches() {
           <div className="card program-card" key={match.program._id}>
             <h3>{match.program.name}</h3>
             <p>{match.program.university}, {match.program.country}</p>
-            <p className="score-text">Match score: {match.score}%</p>
+            <p className="score-text">Fit score: {match.score}%</p>
             <div className="score-bar">
               <div className="score-fill" style={{ width: match.score + "%" }}></div>
             </div>

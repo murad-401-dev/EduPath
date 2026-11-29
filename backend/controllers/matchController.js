@@ -16,12 +16,12 @@ function calculateMatch(user, program) {
 
   if (program.degree === user.preferredDegree) {
     score += 30;
-    reasons.push("Degree matches your preference");
+    reasons.push("Your preferred degree");
   }
 
   if (subjectMatches(user, program)) {
     score += 30;
-    reasons.push("Subject matches your field of study");
+    reasons.push("In your preferred subject");
   }
 
   if (user.preferredCountry && program.country.toLowerCase() === user.preferredCountry.toLowerCase()) {
